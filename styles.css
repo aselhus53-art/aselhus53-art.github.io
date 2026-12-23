@@ -504,6 +504,14 @@ h3 {
   font-weight: 650;
 }
 
+.project-card + .project-card {
+  margin-top: 1rem;
+}
+
+.project-card .text-link + .text-link {
+  margin-inline-start: 1.1rem;
+}
+
 .lang-grid,
 .contact-grid {
   list-style: none;
