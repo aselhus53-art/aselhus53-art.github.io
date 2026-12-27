@@ -1,4 +1,4 @@
-const CACHE = "verity-v2";
+const CACHE = "verity-v4";
 
 function scopeBase() {
   const scope = self.registration.scope;
@@ -30,11 +30,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.pathname.includes("/api/")) return;
   if (url.origin !== self.location.origin) return;
+  if (request.headers.get("x-access-token") || request.headers.get("authorization")) return;
   event.respondWith(
     fetch(request)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+        const cacheControl = response.headers.get("cache-control") || "";
+        if (response.ok && !cacheControl.includes("no-store")) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+        }
         return response;
       })
       .catch(() => caches.match(request).then((cached) => cached || caches.match(scoped("/")))),
@@ -42,15 +46,15 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Verity", body: "طلب تحقق جديد", requestId: "" };
+  let data = { title: "Verityapp", body: "New verification request", requestId: "" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
     // Keep the default text if the payload is not JSON.
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Verity", {
-      body: data.body || "طلب تحقق جديد",
+    self.registration.showNotification(data.title || "Verityapp", {
+      body: data.body || "New verification request",
       icon: scoped("/icon-192.png"),
       badge: scoped("/icon-192.png"),
       tag: data.requestId ? `req-${data.requestId}` : "verity",
