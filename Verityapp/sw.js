@@ -1,4 +1,4 @@
-const CACHE = "verity-v4";
+const CACHE = "verity-v6";
 
 function scopeBase() {
   const scope = self.registration.scope;
@@ -46,33 +46,68 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Verityapp", body: "New verification request", requestId: "" };
+  let data = { title: "Verityapp", body: "New verification request", requestId: "", conversationId: "", callId: "", inviteJoinId: "", tag: "", missed: "" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
     // Keep the default text if the payload is not JSON.
   }
+  const conversationId = data.conversationId || "";
+  const requestId = data.requestId || "";
+  const callId = data.callId || "";
+  const inviteJoinId = data.inviteJoinId || "";
+  const isCall = Boolean(callId);
+  const isChat = Boolean(conversationId) && !isCall;
+  const ua = self.navigator.userAgent || "";
+  const ios = /iPad|iPhone|iPod/.test(ua) || (self.navigator.platform === "MacIntel" && self.navigator.maxTouchPoints > 1);
   event.waitUntil(
-    self.registration.showNotification(data.title || "Verityapp", {
-      body: data.body || "New verification request",
-      icon: scoped("/icon-192.png"),
-      badge: scoped("/icon-192.png"),
-      tag: data.requestId ? `req-${data.requestId}` : "verity",
-      data: { requestId: data.requestId || "" },
-      renotify: true,
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const visible = clients.filter((client) => client.visibilityState === "visible");
+      for (const client of clients) {
+        client.postMessage({
+          type: isCall ? "incoming-call" : isChat ? "chat-message" : inviteJoinId ? "invite-join" : "verification-request",
+          conversationId,
+          requestId,
+          callId,
+          inviteJoinId,
+        });
+      }
+      if (!ios && visible.length) return undefined;
+      return self.registration.showNotification(data.title || "Verityapp", {
+        body: data.body || (isCall ? (data.missed ? "Missed call" : "Incoming call") : isChat ? "New message" : "New verification request"),
+        icon: scoped("/icon-192.png"),
+        badge: scoped("/icon-192.png"),
+        tag: data.tag || (isCall ? `call-${callId}` : isChat ? `chat-${conversationId}` : requestId ? `req-${requestId}` : "verity"),
+        data: { requestId, conversationId, callId, inviteJoinId },
+        renotify: true,
+      });
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const conversationId = event.notification.data?.conversationId || "";
+  const callId = event.notification.data?.callId || "";
   const home = scoped("/") || "/";
+  const target = callId
+    ? `${home}?call=${encodeURIComponent(callId)}`
+    : conversationId
+      ? `${home}?chat=${encodeURIComponent(conversationId)}`
+      : home;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if ("focus" in client) return client.focus();
+        if ("focus" in client) {
+          client.postMessage({
+            type: callId ? "open-call" : conversationId ? "open-chat" : "open-home",
+            conversationId,
+            callId,
+          });
+          return client.focus();
+        }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(home);
+      if (self.clients.openWindow) return self.clients.openWindow(target);
       return undefined;
     }),
   );
