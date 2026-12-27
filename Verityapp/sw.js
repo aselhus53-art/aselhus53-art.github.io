@@ -1,4 +1,5 @@
-const CACHE = "verity-v6";
+const CACHE = "verity-v7";
+const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
   const scope = self.registration.scope;
@@ -11,6 +12,13 @@ function scoped(path) {
   if (!path.startsWith("/")) return `${base}/${path}`;
   if (base && path.startsWith(base)) return path;
   return `${base}${path}`;
+}
+
+function closeTagged(tag) {
+  if (!tag) return Promise.resolve();
+  return self.registration.getNotifications({ tag }).then((notes) => {
+    for (const note of notes) note.close();
+  });
 }
 
 self.addEventListener("install", (event) => {
@@ -45,8 +53,21 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "close-alert") {
+    event.waitUntil(
+      Promise.all([
+        data.requestId ? closeTagged(`req-${data.requestId}`) : Promise.resolve(),
+        data.callId ? closeTagged(`call-${data.callId}`) : Promise.resolve(),
+        data.tag ? closeTagged(data.tag) : Promise.resolve(),
+      ]),
+    );
+  }
+});
+
 self.addEventListener("push", (event) => {
-  let data = { title: "Verityapp", body: "New verification request", requestId: "", conversationId: "", callId: "", inviteJoinId: "", tag: "", missed: "" };
+  let data = { title: "Verityapp", body: "New verification request", requestId: "", conversationId: "", callId: "", inviteJoinId: "", tag: "", missed: "", kind: "", urgent: "" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
@@ -56,8 +77,9 @@ self.addEventListener("push", (event) => {
   const requestId = data.requestId || "";
   const callId = data.callId || "";
   const inviteJoinId = data.inviteJoinId || "";
-  const isCall = Boolean(callId);
-  const isChat = Boolean(conversationId) && !isCall;
+  const isCall = Boolean(callId) && !data.missed;
+  const isChat = Boolean(conversationId) && !isCall && !data.missed;
+  const urgent = data.urgent === "1" || data.kind === "request" || data.kind === "call" || data.kind === "test" || Boolean(requestId) || isCall;
   const ua = self.navigator.userAgent || "";
   const ios = /iPad|iPhone|iPod/.test(ua) || (self.navigator.platform === "MacIntel" && self.navigator.maxTouchPoints > 1);
   event.waitUntil(
@@ -65,21 +87,25 @@ self.addEventListener("push", (event) => {
       const visible = clients.filter((client) => client.visibilityState === "visible");
       for (const client of clients) {
         client.postMessage({
-          type: isCall ? "incoming-call" : isChat ? "chat-message" : inviteJoinId ? "invite-join" : "verification-request",
+          type: isCall ? "incoming-call" : isChat ? "chat-message" : inviteJoinId ? "invite-join" : data.kind === "test" ? "test-alert" : "verification-request",
           conversationId,
           requestId,
           callId,
           inviteJoinId,
         });
       }
-      if (!ios && visible.length) return undefined;
+      if (!ios && visible.length && !urgent) return undefined;
+      const tag = data.tag || (isCall ? `call-${callId}` : isChat ? `chat-${conversationId}` : requestId ? `req-${requestId}` : "verity");
       return self.registration.showNotification(data.title || "Verityapp", {
         body: data.body || (isCall ? (data.missed ? "Missed call" : "Incoming call") : isChat ? "New message" : "New verification request"),
         icon: scoped("/icon-192.png"),
         badge: scoped("/icon-192.png"),
-        tag: data.tag || (isCall ? `call-${callId}` : isChat ? `chat-${conversationId}` : requestId ? `req-${requestId}` : "verity"),
+        tag,
         data: { requestId, conversationId, callId, inviteJoinId },
         renotify: true,
+        requireInteraction: urgent,
+        silent: false,
+        vibrate: urgent ? URGENT_VIBRATE : undefined,
       });
     }),
   );
