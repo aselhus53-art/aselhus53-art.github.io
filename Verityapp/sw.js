@@ -1,4 +1,4 @@
-const CACHE = "verity-v16-1.7.0";
+const CACHE = "verity-v17-1.7.1";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -22,7 +22,7 @@ function closeTagged(tag) {
 }
 
 self.addEventListener("install", (event) => {
-  const shell = [scoped("/"), scoped("/manifest.webmanifest"), scoped("/icon.svg"), scoped("/icon-192.png"), scoped("/icon-512.png"), scoped("/config.js")];
+  const shell = [scoped("/"), scoped("/manifest.webmanifest"), scoped("/icon-brand.svg"), scoped("/icon-192.png?brand=20261228"), scoped("/icon-512.png?brand=20261228"), scoped("/config.js")];
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
 
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (event) => {
   // Navigations and config must never come from HTTP cache, or a phone can
   // keep opening the previous release after an update is published.
   const fresh =
-    request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/config.js") || url.pathname.endsWith("/sw.js");
+    request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/config.js") || url.pathname.endsWith("/sw.js") || url.pathname.endsWith("/manifest.webmanifest") || /\/icon[^/]*\.(png|svg)$/.test(url.pathname) || url.pathname.endsWith("/og.jpg");
   event.respondWith(
     fetch(request, fresh ? { cache: "no-store" } : undefined)
       .then((response) => {
@@ -102,8 +102,8 @@ self.addEventListener("push", (event) => {
       const tag = data.tag || (isCall ? `call-${callId}` : isChat ? `chat-${conversationId}` : requestId ? `req-${requestId}` : "verity");
       return self.registration.showNotification(data.title || "Verityapp", {
         body: data.body || (isCall ? (data.missed ? "Missed call" : "Incoming call") : isChat ? "New message" : "New verification request"),
-        icon: scoped("/icon-192.png"),
-        badge: scoped("/icon-192.png"),
+        icon: scoped("/icon-192.png?brand=20261228"),
+        badge: scoped("/icon-192.png?brand=20261228"),
         tag,
         data: { requestId, conversationId, callId, inviteJoinId },
         renotify: true,

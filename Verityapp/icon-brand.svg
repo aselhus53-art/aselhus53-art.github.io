@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Verityapp">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#0b7d76"/>
+      <stop offset="0.45" stop-color="#075f5c"/>
+      <stop offset="1" stop-color="#043f42"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#12837c"/>
+      <stop offset="0.5" stop-color="#07645f"/>
+      <stop offset="1" stop-color="#04484c"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#0e766f"/>
+      <stop offset="1" stop-color="#054f52"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="url(#bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="none" stroke="#9fd8d2" stroke-opacity="0.45" stroke-width="4"/>
+  <path d="M28 92c0-38 30-64 72-64h312c42 0 72 26 72 64v34C356 82 156 82 28 126z" fill="url(#gloss)" opacity="0.28"/>
+  <path d="M256 96l142 52v96c0 92-58 154-142 188C172 398 114 336 114 244v-96z" fill="url(#shield)" stroke="#8fd0c9" stroke-opacity="0.55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 132l108 40v74c0 72-44 120-108 148-64-28-108-76-108-148v-74z" fill="url(#inner)" stroke="#032f33" stroke-opacity="0.55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M256 132l108 40v18l-108-40-108 40v-18z" fill="#ffffff" opacity="0.16"/>
+  <path d="M190 262l48 48 96-104" fill="none" stroke="#ffffff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
