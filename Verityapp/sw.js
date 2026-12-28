@@ -1,4 +1,4 @@
-const CACHE = "verity-v7";
+const CACHE = "verity-v8-1.3.0";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -39,8 +39,12 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.includes("/api/")) return;
   if (url.origin !== self.location.origin) return;
   if (request.headers.get("x-access-token") || request.headers.get("authorization")) return;
+  // Navigations and config must never come from HTTP cache, or a phone can
+  // keep opening the previous release after an update is published.
+  const fresh =
+    request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/config.js") || url.pathname.endsWith("/sw.js");
   event.respondWith(
-    fetch(request)
+    fetch(request, fresh ? { cache: "no-store" } : undefined)
       .then((response) => {
         const cacheControl = response.headers.get("cache-control") || "";
         if (response.ok && !cacheControl.includes("no-store")) {
