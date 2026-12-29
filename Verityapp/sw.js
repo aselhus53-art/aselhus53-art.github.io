@@ -1,4 +1,4 @@
-const CACHE = "verity-v25-1.8.6";
+const CACHE = "verity-v26-1.8.7";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -23,7 +23,23 @@ function closeTagged(tag) {
 
 self.addEventListener("install", (event) => {
   const shell = [scoped("/"), scoped("/manifest.webmanifest"), scoped("/icon-brand.svg"), scoped("/icon-192.png?brand=20261228"), scoped("/icon-512.png?brand=20261228"), scoped("/config.js")];
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(shell)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.allSettled(shell.map((path) => cache.add(path)));
+    // Precache the exact JS/CSS named by the new shell while this update
+    // installs in the background, so the next open needs no network wait
+    // for the interface itself. Lazy agent/settings chunks are not named
+    // by the shell and stay out of first load.
+    try {
+      const shellResponse = await cache.match(scoped("/"));
+      const html = shellResponse ? await shellResponse.clone().text() : "";
+      const assets = [...html.matchAll(/(?:src|href)="([^"]+\/_next\/static\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
+      await Promise.allSettled([...new Set(assets)].map((path) => cache.add(path)));
+    } catch {
+      // Shell alone still opens instantly; missing assets fetch on demand.
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
@@ -32,6 +48,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function putIfOk(cache, key, response) {
+  const cacheControl = response.headers.get("cache-control") || "";
+  if (response.ok && !cacheControl.includes("no-store")) {
+    await cache.put(key, response.clone()).catch(() => undefined);
+  }
+  return response;
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -39,22 +63,38 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.includes("/api/")) return;
   if (url.origin !== self.location.origin) return;
   if (request.headers.get("x-access-token") || request.headers.get("authorization")) return;
-  // Navigations and config must never come from HTTP cache, or a phone can
-  // keep opening the previous release after an update is published.
-  const fresh =
-    request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/config.js") || url.pathname.endsWith("/sw.js") || url.pathname.endsWith("/manifest.webmanifest") || /\/icon[^/]*\.(png|svg)$/.test(url.pathname) || url.pathname.endsWith("/og.jpg");
-  event.respondWith(
-    fetch(request, fresh ? { cache: "no-store" } : undefined)
-      .then((response) => {
-        const cacheControl = response.headers.get("cache-control") || "";
-        if (response.ok && !cacheControl.includes("no-store")) {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
-        }
-        return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match(scoped("/")))),
-  );
+
+  const isNavigation = request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  const isStatic = url.pathname.includes("/_next/static/");
+  const shellKey = scoped("/");
+  // Query strings can carry invite/chat/call identifiers. They are never
+  // used as cache keys; every navigation reuses the one app shell.
+  const cacheKey = isNavigation ? shellKey : request;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(cacheKey, { ignoreSearch: isNavigation });
+    if (cached) {
+      // Instant interface from this device. Hashed static assets never
+      // change; the shell/config/manifest/icons refresh behind the open
+      // interface and are ready for the next open, with no blank wait and
+      // no forced reload.
+      if (!isStatic) {
+        event.waitUntil(
+          fetch(request, { cache: "no-store" })
+            .then((response) => putIfOk(cache, cacheKey, response))
+            .catch(() => undefined),
+        );
+      }
+      return cached;
+    }
+    try {
+      const response = await fetch(request, isNavigation ? { cache: "no-store" } : undefined);
+      return await putIfOk(cache, cacheKey, response);
+    } catch {
+      return (await cache.match(shellKey)) || Response.error();
+    }
+  })());
 });
 
 self.addEventListener("message", (event) => {
