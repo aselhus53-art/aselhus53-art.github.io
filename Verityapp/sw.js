@@ -1,4 +1,4 @@
-const CACHE = "verity-v34-1.8.15";
+const CACHE = "verity-v35-1.8.16";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -34,6 +34,13 @@ self.addEventListener("install", (event) => {
       const shellResponse = await cache.match(scoped("/"));
       const html = shellResponse ? await shellResponse.clone().text() : "";
       const assets = [...html.matchAll(/(?:src|href)="([^"]+\/_next\/static\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
+      // Also precache lazy chat/agent/settings/call chunks named only by
+      // the build manifest, so opening chats never depends on a file the
+      // phone cannot reach after an update.
+      try {
+        const manifest = await fetch(scoped("/precache.json"), { cache: "no-store" }).then((r) => (r.ok ? r.json() : []));
+        if (Array.isArray(manifest)) assets.push(...manifest.map((path) => scoped(path)));
+      } catch { /* shell assets above still cached */ }
       await Promise.allSettled([...new Set(assets)].map((path) => cache.add(path)));
     } catch {
       // Shell alone still opens instantly; missing assets fetch on demand.
@@ -89,7 +96,12 @@ self.addEventListener("fetch", (event) => {
       return cached;
     }
     try {
-      const response = await fetch(request, isNavigation ? { cache: "no-store" } : undefined);
+      let response = await fetch(request, isNavigation ? { cache: "no-store" } : undefined);
+      if (!response.ok && isStatic) {
+        // A stale shell can name a chunk the server no longer serves at
+        // that exact URL; retry once bypassing every cache layer.
+        response = await fetch(request.url, { cache: "reload" });
+      }
       return await putIfOk(cache, cacheKey, response);
     } catch {
       return (await cache.match(shellKey)) || Response.error();
