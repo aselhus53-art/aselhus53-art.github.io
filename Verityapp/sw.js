@@ -1,4 +1,4 @@
-const CACHE = "verity-v41-1.8.22";
+const CACHE = "verity-v42-1.8.23";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -26,8 +26,18 @@ function closeTagged(tag) {
 // build's index.html into the new cache, trapping an installed phone
 // on the old interface (and its error screen) after an update.
 async function addFresh(cache, path) {
-  const response = await fetch(path, { cache: "no-store" });
-  if (response.ok) await cache.put(path, response);
+  // Every precache fetch is time-bounded. One slow or unreachable file
+  // must never block activation: a phone trapped on an old error screen
+  // only escapes when the new worker actually activates, and an
+  // unbounded precache left it installing forever on a flaky network.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const response = await fetch(path, { cache: "no-store", signal: controller.signal });
+    if (response.ok) await cache.put(path, response);
+  } catch { /* asset fetches on demand instead */ } finally {
+    clearTimeout(timer);
+  }
 }
 
 function buildOf(html) {
@@ -37,7 +47,11 @@ function buildOf(html) {
 
 self.addEventListener("install", (event) => {
   const shell = [scoped("/"), scoped("/manifest.webmanifest"), scoped("/icon-brand.svg"), scoped("/icon-192.png?brand=20261228"), scoped("/icon-512.png?brand=20261228"), scoped("/config.js")];
+  // Activate first, precache second: skipWaiting is not gated on any
+  // network fetch, so an update reaches a trapped phone even when some
+  // asset is slow or unreachable.
   event.waitUntil((async () => {
+    await self.skipWaiting();
     const cache = await caches.open(CACHE);
     await Promise.allSettled(shell.map((path) => addFresh(cache, path)));
     // Precache the exact JS/CSS named by the new shell while this update
@@ -52,14 +66,13 @@ self.addEventListener("install", (event) => {
       // the build manifest, so opening chats never depends on a file the
       // phone cannot reach after an update.
       try {
-        const manifest = await fetch(scoped("/precache.json"), { cache: "no-store" }).then((r) => (r.ok ? r.json() : []));
+        const manifest = await fetch(scoped("/precache.json"), { cache: "no-store", signal: AbortSignal.timeout(3500) }).then((r) => (r.ok ? r.json() : []));
         if (Array.isArray(manifest)) assets.push(...manifest.map((path) => scoped(path)));
       } catch { /* shell assets above still cached */ }
       await Promise.allSettled([...new Set(assets)].map((path) => addFresh(cache, path)));
     } catch {
       // Shell alone still opens instantly; missing assets fetch on demand.
     }
-    await self.skipWaiting();
   })());
 });
 
