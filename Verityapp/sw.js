@@ -1,4 +1,4 @@
-const CACHE = "verity-v38-1.8.19";
+const CACHE = "verity-v39-1.8.20";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -94,6 +94,28 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    // Navigation is network-first: an installed phone must never be
+    // served a stale shell (or its error screen) while online. The
+    // cached shell is only an offline/slow-network fallback, raced
+    // after 2.5s so opening never hangs on a dead connection.
+    if (isNavigation) {
+      const cachedShell = await cache.match(cacheKey, { ignoreSearch: true });
+      try {
+        const fresh = await Promise.race([
+          fetch(request, { cache: "no-store" }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("slow")), 2500)),
+        ]);
+        if (fresh && fresh.ok) {
+          await putIfOk(cache, cacheKey, fresh.clone());
+          return fresh;
+        }
+        if (cachedShell) return cachedShell;
+        return fresh;
+      } catch {
+        if (cachedShell) return cachedShell;
+        return Response.error();
+      }
+    }
     const cached = await cache.match(cacheKey, { ignoreSearch: isNavigation });
     if (cached) {
       // Instant interface from this device. Hashed static assets never
