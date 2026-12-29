@@ -1,4 +1,4 @@
-const CACHE = "verity-v37-1.8.18";
+const CACHE = "verity-v38-1.8.19";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
@@ -21,11 +21,25 @@ function closeTagged(tag) {
   });
 }
 
+// Precache must bypass the HTTP cache: GitHub Pages serves the shell
+// with max-age=600, and a plain cache add would store the previous
+// build's index.html into the new cache, trapping an installed phone
+// on the old interface (and its error screen) after an update.
+async function addFresh(cache, path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (response.ok) await cache.put(path, response);
+}
+
+function buildOf(html) {
+  const match = /name="verity-build" content="([^"]+)"/.exec(html || "");
+  return match ? match[1] : "";
+}
+
 self.addEventListener("install", (event) => {
   const shell = [scoped("/"), scoped("/manifest.webmanifest"), scoped("/icon-brand.svg"), scoped("/icon-192.png?brand=20261228"), scoped("/icon-512.png?brand=20261228"), scoped("/config.js")];
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.allSettled(shell.map((path) => cache.add(path)));
+    await Promise.allSettled(shell.map((path) => addFresh(cache, path)));
     // Precache the exact JS/CSS named by the new shell while this update
     // installs in the background, so the next open needs no network wait
     // for the interface itself. Lazy agent/settings chunks are not named
@@ -41,7 +55,7 @@ self.addEventListener("install", (event) => {
         const manifest = await fetch(scoped("/precache.json"), { cache: "no-store" }).then((r) => (r.ok ? r.json() : []));
         if (Array.isArray(manifest)) assets.push(...manifest.map((path) => scoped(path)));
       } catch { /* shell assets above still cached */ }
-      await Promise.allSettled([...new Set(assets)].map((path) => cache.add(path)));
+      await Promise.allSettled([...new Set(assets)].map((path) => addFresh(cache, path)));
     } catch {
       // Shell alone still opens instantly; missing assets fetch on demand.
     }
@@ -87,11 +101,29 @@ self.addEventListener("fetch", (event) => {
       // interface and are ready for the next open, with no blank wait and
       // no forced reload.
       if (!isStatic) {
-        event.waitUntil(
-          fetch(request, { cache: "no-store" })
-            .then((response) => putIfOk(cache, cacheKey, response))
-            .catch(() => undefined),
-        );
+        event.waitUntil((async () => {
+          try {
+            const response = await fetch(request, { cache: "no-store" });
+            if (isNavigation && response.ok) {
+              // If the refreshed shell is a newer build than the one
+              // just served from cache, tell open pages at once so a
+              // phone stuck on the old interface/error screen reloads
+              // into the new build in this same open, not the next.
+              const [oldHtml, newHtml] = await Promise.all([
+                cached.clone().text().catch(() => ""),
+                response.clone().text().catch(() => ""),
+              ]);
+              const newBuild = buildOf(newHtml);
+              await putIfOk(cache, cacheKey, response);
+              if (newBuild && newBuild !== buildOf(oldHtml)) {
+                const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+                for (const client of clients) client.postMessage({ type: "verity-shell-updated", build: newBuild });
+              }
+              return;
+            }
+            await putIfOk(cache, cacheKey, response);
+          } catch { /* cached copy already served */ }
+        })());
       }
       return cached;
     }
@@ -111,6 +143,10 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("message", (event) => {
   const data = event.data || {};
+  if (data.type === "verity-skip-waiting") {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
   if (data.type === "close-alert") {
     event.waitUntil(
       Promise.all([
