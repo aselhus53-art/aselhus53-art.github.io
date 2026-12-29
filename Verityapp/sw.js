@@ -1,4 +1,4 @@
-const CACHE = "verity-v46-1.8.27";
+const CACHE = "verity-v47-1.8.28";
 const URGENT_VIBRATE = [500, 120, 500, 120, 500, 120, 900];
 
 function scopeBase() {
