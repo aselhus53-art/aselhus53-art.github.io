@@ -2,36 +2,14 @@
 e:I[7150,[],""]
 :HL["/Verityapp/_next/static/css/35c2c27aee3a8b2a.css","style"]
 :HL["/Verityapp/_next/static/css/185b1bff53f0eb99.css","style"]
-2:T8ee,
-#verity-boot[hidden]{display:none!important}
-#verity-boot{position:fixed;inset:0;z-index:60;background:#f4f7f5;color:#12211f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;max-width:440px;margin:0 auto}
-#verity-boot.dark{background:#0c1718;color:#e8f1ef}
-#verity-boot .b-top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;font-weight:800;font-size:20px;color:#0a4f49}
-#verity-boot.dark .b-top{color:#7fd1c4}
-#verity-boot .b-logo{width:38px;height:38px;border-radius:12px;background:#0f6b63;display:grid;place-items:center;color:#fff;font-size:20px}
-#verity-boot .b-search{margin:6px 16px 10px;min-height:44px;border-radius:999px;background:rgba(15,107,99,.10);display:flex;align-items:center;padding:0 18px;color:#5b6f6b;font-size:15px}
-#verity-boot.dark .b-search{background:rgba(127,209,196,.12);color:#9db8b3}
-#verity-boot .b-list{flex:1;overflow:auto;padding:0 10px}
-#verity-boot .b-row{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;background:none;border:none;text-align:start;padding:10px 6px;border-radius:16px;color:inherit;font:inherit;cursor:pointer}
-#verity-boot .b-row:active{background:rgba(15,107,99,.12)}
-#verity-boot .b-av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;background:#0f6b63}
-#verity-boot .b-av img{width:48px;height:48px;border-radius:50%}
-#verity-boot .b-txt{flex:1;min-width:0}
-#verity-boot .b-name{display:flex;justify-content:space-between;gap:8px;font-size:17px}
-#verity-boot .b-name span{color:#5b6f6b;font-size:13px;font-weight:400}
-#verity-boot .b-prev{color:#5b6f6b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#verity-boot.dark .b-prev,#verity-boot.dark .b-name span{color:#9db8b3}
-#verity-boot .b-badge{flex:none;background:#0f6b63;color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;padding:0 7px}
-#verity-boot .b-nav{display:flex;border-top:1px solid rgba(18,33,31,.10);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-#verity-boot .b-nav div{flex:1;text-align:center;font-size:13px;font-weight:700;color:#5b6f6b}
-#verity-boot .b-nav div:first-child{color:#0f6b63}
-0:{"P":null,"b":"r1oJCWWSpxDEyYi_eoYXe","p":"/Verityapp","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Verityapp/_next/static/css/35c2c27aee3a8b2a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/Verityapp/_next/static/css/185b1bff53f0eb99.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","dir":"ltr","translate":"no","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","meta",null,{"name":"google","content":"notranslate"}],["$","meta",null,{"name":"referrer","content":"no-referrer"}],["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://verity-api-pi.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self'"}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var s=localStorage.getItem(\"verity.lang\");var c=localStorage.getItem(\"verity.langChosen\");var all=[\"ar\",\"en\",\"nl\",\"es\",\"fr\",\"de\",\"pt\",\"it\",\"ru\",\"zh\",\"ja\",\"ko\",\"hi\",\"ur\",\"fa\",\"he\",\"tr\",\"id\",\"bn\"];var l=c===\"0\"||all.indexOf(s)<0?\"en\":s;document.documentElement.lang=l;document.documentElement.dir=[\"ar\",\"ur\",\"fa\",\"he\"].indexOf(l)>=0?\"rtl\":\"ltr\";}catch(e){}})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){window.__verityInstallPrompt=window.__verityInstallPrompt||null;window.addEventListener(\"beforeinstallprompt\",function(e){e.preventDefault();window.__verityInstallPrompt=e;window.dispatchEvent(new Event(\"verity-install-ready\"));});window.addEventListener(\"appinstalled\",function(){window.__verityInstallPrompt=null;window.dispatchEvent(new Event(\"verity-install-ready\"));});})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){function recover(){try{if(sessionStorage.getItem(\"verity.chunkRecovered\"))return;sessionStorage.setItem(\"verity.chunkRecovered\",\"1\");}catch(e){}var done=function(){var u=new URL(location.href);u.searchParams.set(\"recover\",Date.now());location.replace(u.toString());};if(window.caches){caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}).then(done,done);}else done();}window.addEventListener(\"error\",function(e){var t=e.target;if(t&&(t.tagName===\"SCRIPT\"||t.tagName===\"LINK\")&&String(t.src||t.href).indexOf(\"/_next/static/\")>=0)recover();},true);window.addEventListener(\"unhandledrejection\",function(e){var m=String(e.reason&&e.reason.message||e.reason||\"\");if(/ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module/i.test(m))recover();});})();"}}],["$","script",null,{"src":"/Verityapp/config.js","defer":true}],["$","style",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}],"$L3","$L4","$L5","$L6","$L7","$L8","$L9","$La"]}],"$Lb"]}]]}],{"children":["__PAGE__","$Lc",{},null,false]},null,false],"$Ld",false]],"m":"$undefined","G":["$e",[]],"s":false,"S":true}
-11:I[1242,["974","static/chunks/app/page-282fce5e47622a20.js"],"default"]
+0:{"P":null,"b":"r27E6ohRO7xtvgBDFqXYX","p":"/Verityapp","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Verityapp/_next/static/css/35c2c27aee3a8b2a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/Verityapp/_next/static/css/185b1bff53f0eb99.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","dir":"ltr","translate":"no","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","meta",null,{"name":"google","content":"notranslate"}],["$","meta",null,{"name":"referrer","content":"no-referrer"}],["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://verity-api-pi.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self'"}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var s=localStorage.getItem(\"verity.lang\");var c=localStorage.getItem(\"verity.langChosen\");var all=[\"ar\",\"en\",\"nl\",\"es\",\"fr\",\"de\",\"pt\",\"it\",\"ru\",\"zh\",\"ja\",\"ko\",\"hi\",\"ur\",\"fa\",\"he\",\"tr\",\"id\",\"bn\"];var l=c===\"0\"||all.indexOf(s)<0?\"en\":s;document.documentElement.lang=l;document.documentElement.dir=[\"ar\",\"ur\",\"fa\",\"he\"].indexOf(l)>=0?\"rtl\":\"ltr\";}catch(e){}})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){window.__verityInstallPrompt=window.__verityInstallPrompt||null;window.addEventListener(\"beforeinstallprompt\",function(e){e.preventDefault();window.__verityInstallPrompt=e;window.dispatchEvent(new Event(\"verity-install-ready\"));});window.addEventListener(\"appinstalled\",function(){window.__verityInstallPrompt=null;window.dispatchEvent(new Event(\"verity-install-ready\"));});})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){function recover(){try{var last=Number(sessionStorage.getItem(\"verity.chunkRecovered\")||0);if(Date.now()-last<60000)return;sessionStorage.setItem(\"verity.chunkRecovered\",String(Date.now()));}catch(e){}var done=function(){var u=new URL(location.href);u.searchParams.set(\"recover\",Date.now());location.replace(u.toString());};if(window.caches){caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}).then(done,done);}else done();}window.addEventListener(\"error\",function(e){var t=e.target;if(t&&(t.tagName===\"SCRIPT\"||t.tagName===\"LINK\")&&String(t.src||t.href).indexOf(\"/_next/static/\")>=0)recover();},true);window.addEventListener(\"unhandledrejection\",function(e){var m=String(e.reason&&e.reason.message||e.reason||\"\");if(/ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module/i.test(m))recover();});})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){if(!(\"serviceWorker\" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener(\"controllerchange\",function(){if(!hadController)return;try{var last=Number(sessionStorage.getItem(\"verity.swReloadAt\")||0);if(Date.now()-last<60000)return;sessionStorage.setItem(\"verity.swReloadAt\",String(Date.now()));}catch(e){return;}location.reload();});navigator.serviceWorker.register(\"/Verityapp/sw.js\",{scope:\"/Verityapp/\",updateViaCache:\"none\"}).then(function(r){return r.update();}).catch(function(){});})();"}}],["$","script",null,{"src":"/Verityapp/config.js","defer":true}],"$L2","$L3","$L4","$L5","$L6","$L7","$L8","$L9","$La"]}],"$Lb"]}]]}],{"children":["__PAGE__","$Lc",{},null,false]},null,false],"$Ld",false]],"m":"$undefined","G":["$e",[]],"s":false,"S":true}
+11:I[1242,["974","static/chunks/app/page-c3274a178a703922.js"],"default"]
 12:I[4431,[],"OutletBoundary"]
 14:I[5278,[],"AsyncMetadataOutlet"]
 16:I[4431,[],"ViewportBoundary"]
 18:I[4431,[],"MetadataBoundary"]
 19:"$Sreact.suspense"
+2:["$","style",null,{"dangerouslySetInnerHTML":{"__html":"#verity-boot[hidden]{display:none!important}"}}]
 3:["$","meta",null,{"property":"og:title","content":"Verityapp"}]
 4:["$","meta",null,{"property":"og:image","content":"/Verityapp/og.jpg?brand=20261228"}]
 5:["$","meta",null,{"property":"og:image:type","content":"image/jpeg"}]
@@ -40,7 +18,7 @@ e:I[7150,[],""]
 8:["$","meta",null,{"name":"twitter:card","content":"summary_large_image"}]
 9:["$","meta",null,{"name":"mobile-web-app-capable","content":"yes"}]
 a:["$","meta",null,{"name":"robots","content":"noindex, nofollow"}]
-f:T11d7,
+f:T1c50,
 (function(){
 try{
   var ls=window.localStorage;
@@ -72,9 +50,15 @@ try{
   var appearance=ls.getItem("verity.appearance")||"system";
   var dark=appearance==="dark"||(appearance==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   var root=document.getElementById("verity-boot");
-  if(!root)return;
-  root.className=dark?"dark":"";
-  root.dir=["ar","ur","fa","he"].indexOf(lang)>=0?"rtl":"ltr";
+  if(!root||!root.attachShadow)return;
+  // Shadow DOM keeps this pre-hydration paint outside React's tree:
+  // mutating light-DOM children caused React hydration error #418 on
+  // signed-in phones and could leave the error/reopen screen.
+  var shadow=root.shadowRoot||root.attachShadow({mode:"open"});
+  var style=document.createElement("style");style.textContent="\n.b-root{position:fixed;inset:0;z-index:60;background:#f4f7f5;color:#12211f;font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;display:flex;flex-direction:column;max-width:440px;margin:0 auto}\n.b-root.dark{background:#0c1718;color:#e8f1ef}\n.b-root .b-top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;font-weight:800;font-size:20px;color:#0a4f49}\n.b-root.dark .b-top{color:#7fd1c4}\n.b-root .b-logo{width:38px;height:38px;border-radius:12px;background:#0f6b63;display:grid;place-items:center;color:#fff;font-size:20px}\n.b-root .b-search{margin:6px 16px 10px;min-height:44px;border-radius:999px;background:rgba(15,107,99,.10);display:flex;align-items:center;padding:0 18px;color:#5b6f6b;font-size:15px}\n.b-root.dark .b-search{background:rgba(127,209,196,.12);color:#9db8b3}\n.b-root .b-list{flex:1;overflow:auto;padding:0 10px}\n.b-root .b-row{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;background:none;border:none;text-align:start;padding:10px 6px;border-radius:16px;color:inherit;font:inherit;cursor:pointer}\n.b-root .b-row:active{background:rgba(15,107,99,.12)}\n.b-root .b-av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;background:#0f6b63}\n.b-root .b-av img{width:48px;height:48px;border-radius:50%}\n.b-root .b-txt{flex:1;min-width:0}\n.b-root .b-name{display:flex;justify-content:space-between;gap:8px;font-size:17px}\n.b-root .b-name span{color:#5b6f6b;font-size:13px;font-weight:400}\n.b-root .b-prev{color:#5b6f6b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.b-root.dark .b-prev,.b-root.dark .b-name span{color:#9db8b3}\n.b-root .b-badge{flex:none;background:#0f6b63;color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:800;padding:0 7px}\n.b-root .b-nav{display:flex;border-top:1px solid rgba(18,33,31,.10);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}\n.b-root .b-nav div{flex:1;text-align:center;font-size:13px;font-weight:700;color:#5b6f6b}\n.b-root .b-nav div:first-child{color:#0f6b63}\n";shadow.appendChild(style);
+  var container=document.createElement("div");container.className="b-root"+(dark?" dark":"");
+  container.dir=["ar","ur","fa","he"].indexOf(lang)>=0?"rtl":"ltr";shadow.appendChild(container);
+  root=container;
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
   var top=el("div","b-top");var logo=el("div","b-logo","✓");top.appendChild(logo);top.appendChild(el("div",null,"Verityapp"));root.appendChild(top);
   root.appendChild(el("div","b-search",search));
@@ -105,7 +89,7 @@ try{
   var navEl=el("div","b-nav");
   nav.forEach(function(label){navEl.appendChild(el("div",null,label));});
   root.appendChild(navEl);
-  root.hidden=false;
+  document.getElementById("verity-boot").hidden=false;
   window.__verityBootPainted=performance.now();
 }catch(e){}
 })();
@@ -113,7 +97,7 @@ b:["$","body",null,{"suppressHydrationWarning":true,"children":[["$","div",null,
 c:["$","$1","c",{"children":[["$","$L11",null,{}],null,["$","$L12",null,{"children":["$L13",["$","$L14",null,{"promise":"$@15"}]]}]]}]
 d:["$","$1","h",{"children":[null,[["$","$L16",null,{"children":"$L17"}],null],["$","$L18",null,{"children":["$","div",null,{"hidden":true,"children":["$","$19",null,{"fallback":null,"children":"$L1a"}]}]}]]}]
 1b:I[9766,[],""]
-1c:I[960,["39","static/chunks/app/error-6e08d937b441b69a.js"],"default"]
+1c:I[960,["39","static/chunks/app/error-b47016c312e0aaf9.js"],"default"]
 1d:I[8924,[],""]
 10:["$","$L1b",null,{"parallelRouterKey":"children","error":"$1c","errorStyles":[],"errorScripts":[],"template":["$","$L1d",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]
 17:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"}],["$","meta","2",{"name":"theme-color","content":"#0f6b63"}]]
